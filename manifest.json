@@ -1,0 +1,19 @@
+{
+  "name": "بوابة العمل المؤسسي | Institutional & NGO Hub",
+  "short_name": "بوابة المؤسسات",
+  "description": "منصة شاملة تعمل بدون إنترنت للعاملين في المؤسسات المحلية والدولية والتعاونية والفرق الشبابية — إعداد مصطفى نضال مصطفى الشافعي",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#0f4c5c",
+  "dir": "rtl",
+  "lang": "ar",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
