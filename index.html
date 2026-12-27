@@ -665,6 +665,66 @@
       body { background: #fff !important; }
     }
 
+  
+    /* ===== v2.1 Header & RTL Overflow Fix ===== */
+    html, body { max-width: 100%; overflow-x: hidden; }
+    .container { max-width: 1260px; width: 100%; margin: 0 auto; padding: 0 14px; }
+    .header-inner {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; padding: 10px 0; min-height: auto;
+    }
+    .brand-box { flex-shrink: 0; }
+    .header-actions { flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
+    .desktop-nav {
+      order: 3; width: 100%; flex-wrap: wrap; justify-content: flex-start;
+      gap: 4px; padding: 5px; background: var(--slate-100); border-radius: 12px;
+      border: 1px solid var(--slate-200);
+    }
+    .desktop-nav .nav-btn[data-tab="gaza-pulse"] {
+      background: #fef3c7; color: #92400e; border: 1px solid #fcd34d;
+    }
+    .desktop-nav .nav-btn[data-tab="gaza-pulse"].active {
+      background: #0f4c5c; color: #ffffff; border-color: #0f4c5c;
+    }
+    .mobile-nav .nav-btn[data-tab="gaza-pulse"] {
+      background: #fef3c7; color: #92400e; border-color: #fcd34d;
+    }
+    .mobile-nav .nav-btn[data-tab="gaza-pulse"].active {
+      background: #0f4c5c; color: #ffffff; border-color: #0f4c5c;
+    }
+    .gp-spotlight-card {
+      background: linear-gradient(135deg, #0c3b46 0%, #0f4c5c 60%, #0f766e 100%);
+      color: #fff; border-radius: 14px; padding: 14px 16px; margin-bottom: 14px;
+      box-shadow: var(--shadow-md); border: 1px solid rgba(255,255,255,0.12);
+    }
+    .gp-spot-head {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; margin-bottom: 10px;
+    }
+    .gp-spot-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 8px; margin-bottom: 10px;
+    }
+    .gp-spot-kpi {
+      background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.18);
+      border-radius: 10px; padding: 8px 10px;
+    }
+    .gp-spot-kpi strong { display: block; font-size: 18px; font-weight: 900; direction: ltr; text-align: right; color: #fef08a; }
+    [dir="ltr"] .gp-spot-kpi strong { text-align: left; }
+    .gp-spot-kpi span { font-size: 11px; color: #e2f1f1; font-weight: 600; }
+    .gp-spot-news {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 8px;
+    }
+    .gp-spot-news-item {
+      background: rgba(255,255,255,0.09); border-radius: 9px; padding: 8px 10px;
+      font-size: 11.5px; color: #f8fafc; line-height: 1.5; border-right: 3px solid #f59e0b;
+    }
+    [dir="ltr"] .gp-spot-news-item { border-right: none; border-left: 3px solid #f59e0b; }
+    @media (min-width: 900px) {
+      .desktop-nav { display: flex; }
+      .menu-toggle, .mobile-nav { display: none !important; }
+    }
+
   </style>
 </head>
 <body>
@@ -762,6 +822,7 @@
     <!-- ============================================================= -->
     <section id="tab-directory" class="tab-panel active">
       <div id="dir-live-strip" class="dir-live-strip"></div>
+      <div id="gp-home-spotlight" class="gp-spotlight-card"></div>
       <div class="kpi-grid kpi-grid-5" style="margin-bottom:14px;">
         <div class="kpi-card"><div id="stat-total" class="num">0</div><div class="lbl" data-i18n="kpiTotal">إجمالي المؤسسات</div></div>
         <div class="kpi-card"><div id="stat-intl" class="num">0</div><div class="lbl" data-i18n="kpiIntl">دولية وأممية</div></div>
@@ -4093,7 +4154,7 @@
       const closed = total - active;
       const intl = state.orgs.filter(o => o.category === 'international').length;
       const local = state.orgs.filter(o => o.category === 'local').length;
-      const coop = state.orgs.filter(o => o.category === 'coop').length;
+      const coop = state.orgs.filter(o => o.category === 'cooperative' || o.category === 'coop').length;
       const youth = state.orgs.filter(o => o.category === 'youth').length;
       const isEn = state.lang === 'en';
       strip.innerHTML = `
@@ -4340,7 +4401,7 @@
         <div class="gp-kpi-card"><div class="gp-kpi-val">${state.fcrmLog.length}</div><div class="gp-kpi-lbl">حالات مسجلة في سجل الشكاوى (FCRM)</div><div class="gp-kpi-src">سجل محلي آمن</div></div>
       `;
 
-      const catLabels = { international: ['مؤسسات دولية وأممية', '#2563eb'], local: ['جمعيات ومؤسسات محلية', '#0f766e'], coop: ['جمعيات تعاونية', '#059669'], youth: ['فرق ومبادرات شبابية', '#d97706'] };
+      const catLabels = { international: ['مؤسسات دولية وأممية', '#2563eb'], local: ['جمعيات ومؤسسات محلية', '#0f766e'], cooperative: ['جمعيات تعاونية', '#059669'], coop: ['جمعيات تعاونية', '#059669'], youth: ['فرق ومبادرات شبابية', '#d97706'] };
       const catCounts = {};
       state.orgs.forEach(o => { catCounts[o.category] = (catCounts[o.category] || 0) + 1; });
       renderHBars('gp-internal-cats', Object.keys(catCounts).map(k => ({
@@ -4360,7 +4421,41 @@
       })).sort((a, b) => b.val - a.val).slice(0, 8), '');
     }
 
+    
+    function renderGazaHomeSpotlight() {
+      const box = document.getElementById('gp-home-spotlight');
+      if (!box) return;
+      const isEn = state.lang === 'en';
+      const topNews = getAllGazaNews().slice(0, 2);
+      box.innerHTML = `
+        <div class="gp-spot-head">
+          <div>
+            <div style="font-size:14.5px; font-weight:800;">📊 ${isEn ? 'Gaza Strip NGO Updates & Live Statistics (Dec 2026)' : 'آخر أخبار وإحصائيات قطاع غزة للمؤسسات والعاملين (ديسمبر 2026)'}</div>
+            <div style="font-size:11.5px; color:#ccfbf1;">${isEn ? '100% offline • Verified OCHA, FTS, PNGO & Cluster data' : 'يعمل 100% بدون إنترنت • بيانات موثقة من أوتشا (OCHA)، FTS، وPNGO'}</div>
+          </div>
+          <button type="button" class="gp-btn-light" onclick="switchTab('gaza-pulse')" style="background:#fef3c7; color:#92400e; border-color:#fcd34d; cursor:pointer;">
+            ${isEn ? 'Open Full Dashboard →' : 'فتح لوحة الأخبار والإحصائيات الكاملة ←'}
+          </button>
+        </div>
+        <div class="gp-spot-grid">
+          <div class="gp-spot-kpi"><strong>~1.4M</strong><span>${isEn ? 'People in tents/shelters (65%)' : 'شخص في خيام ومآوٍ مؤقتة (65%)'}</span></div>
+          <div class="gp-spot-kpi"><strong>596</strong><span>${isEn ? 'Flood/weather-hit sites (Dec)' : 'موقع نزوح متضرر بالطقس (ديسمبر)'}</span></div>
+          <div class="gp-spot-kpi"><strong>$2.10B</strong><span>${isEn ? '2026 Funding (37.7% appeal)' : 'تمويل 2026 (تغطية النداء 37.7%)'}</span></div>
+          <div class="gp-spot-kpi"><strong>600+</strong><span>${isEn ? 'Aid workers killed since Oct 2023' : 'عامل إغاثة قُتلوا منذ أكتوبر 2023'}</span></div>
+        </div>
+        <div class="gp-spot-news">
+          ${topNews.map(n => `
+            <div class="gp-spot-news-item">
+              <strong style="color:#fde68a;">📅 ${escapeHtml(n.date)} • ${escapeHtml(n.source)}</strong><br/>
+              ${escapeHtml(isEn && n.enTitle ? n.enTitle : n.arTitle)}
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
     function renderGazaPulseAll() {
+      renderGazaHomeSpotlight();
       renderGazaKpis();
       renderGazaNewsFilters();
       renderGazaNewsList();
@@ -4621,6 +4716,8 @@
 
       renderDirectoryLiveStrip();
       renderGazaPulseAll();
+      const h = (location.hash || '').replace('#', '');
+      if (h && document.getElementById('tab-' + h)) switchTab(h);
     }
 
     document.addEventListener('DOMContentLoaded', () => { init(); initV2Modules(); });
