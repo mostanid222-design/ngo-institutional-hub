@@ -4554,7 +4554,7 @@
           }
         }
         if ('caches' in window) {
-          const cache = await caches.open('ngo-hub-offline-v2');
+          const cache = await caches.open('ngo-hub-offline-v2.2');
           for (const f of OFFLINE_FILES) {
             try { await cache.add(f); } catch (e) {}
           }
@@ -4724,9 +4724,23 @@
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         try {
-          navigator.serviceWorker.register('./sw.js').then(reg => {
+          navigator.serviceWorker.register('./sw.js?v=2.2').then(reg => {
+            reg.update().catch(() => {});
+            reg.addEventListener('updatefound', () => {
+              const nw = reg.installing;
+              if (!nw) return;
+              nw.addEventListener('statechange', () => {
+                if (nw.state === 'installed' && navigator.serviceWorker.controller) {
+                  nw.postMessage({ type: 'SKIP_WAITING' });
+                }
+              });
+            });
             if (typeof refreshOfflineModalStatus === 'function') refreshOfflineModalStatus();
           }).catch(() => {});
+          let refreshed = false;
+          navigator.serviceWorker.addEventListener('controllerchange', () => {
+            if (!refreshed) { refreshed = true; location.reload(); }
+          });
         } catch (e) {}
       });
     }

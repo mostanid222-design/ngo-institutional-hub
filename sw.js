@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ngo-hub-offline-v2';
+const CACHE_NAME = 'ngo-hub-offline-v2.2';
 const ASSETS = [
   './',
   './index.html',
@@ -9,7 +9,7 @@ const ASSETS = [
 self.addEventListener('install', event => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then(cache => cache.addAll(ASSETS))
+      .then(cache => cache.addAll(ASSETS.map(u => new Request(u, { cache: 'reload' }))))
       .then(() => self.skipWaiting())
   );
 });
@@ -29,7 +29,9 @@ self.addEventListener('message', event => {
   }
   if (event.data.type === 'CACHE_ALL') {
     event.waitUntil(
-      caches.open(CACHE_NAME).then(cache => cache.addAll(ASSETS)).catch(() => {})
+      caches.open(CACHE_NAME)
+        .then(cache => cache.addAll(ASSETS.map(u => new Request(u, { cache: 'reload' }))))
+        .catch(() => {})
     );
   }
 });
@@ -39,16 +41,35 @@ self.addEventListener('fetch', event => {
   const reqUrl = new URL(event.request.url);
   if (reqUrl.origin !== self.location.origin) return;
 
+  const isHtml = event.request.mode === 'navigate' || reqUrl.pathname.endsWith('.html') || reqUrl.pathname.endsWith('/');
+
+  if (isHtml) {
+    // NETWORK-FIRST for HTML so GitHub Pages updates always show immediately when online
+    event.respondWith(
+      fetch(event.request, { cache: 'no-cache' })
+        .then(networkRes => {
+          if (networkRes && networkRes.status === 200) {
+            const clone = networkRes.clone();
+            caches.open(CACHE_NAME).then(cache => cache.put(event.request, clone));
+          }
+          return networkRes;
+        })
+        .catch(() => caches.match(event.request).then(c => c || caches.match('./index.html')))
+    );
+    return;
+  }
+
+  // CACHE-FIRST for static assets (manifest, icons)
   event.respondWith(
     caches.match(event.request).then(cached => {
-      const fetchPromise = fetch(event.request).then(networkRes => {
+      if (cached) return cached;
+      return fetch(event.request).then(networkRes => {
         if (networkRes && networkRes.status === 200) {
           const clone = networkRes.clone();
           caches.open(CACHE_NAME).then(cache => cache.put(event.request, clone));
         }
         return networkRes;
-      }).catch(() => cached || caches.match('./index.html'));
-      return cached || fetchPromise;
+      }).catch(() => caches.match('./index.html'));
     })
   );
 });
