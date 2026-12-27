@@ -1,7 +1,7 @@
 {
-  "name": "بوابة العمل المؤسسي | Institutional & NGO Hub",
+  "name": "بوابة العمل المؤسسي | Institutional & NGO Hub (v2 Offline)",
   "short_name": "بوابة المؤسسات",
-  "description": "منصة شاملة تعمل بدون إنترنت للعاملين في المؤسسات المحلية والدولية والتعاونية والفرق الشبابية — إعداد مصطفى نضال مصطفى الشافعي",
+  "description": "منصة شاملة تعمل 100% بدون إنترنت للعاملين في المؤسسات في غزة وفلسطين، مع دليل 119+ مؤسسة، وأخبار وإحصائيات قطاع غزة الموثقة — إعداد مصطفى نضال مصطفى الشافعي",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#f8fafc",
@@ -14,6 +14,23 @@
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "أخبار وإحصائيات غزة",
+      "short_name": "إحصائيات غزة",
+      "url": "./index.html#gaza-pulse"
+    },
+    {
+      "name": "دليل المؤسسات",
+      "short_name": "الدليل",
+      "url": "./index.html#directory"
+    },
+    {
+      "name": "الرواتب والشكاوى FCRM",
+      "short_name": "الرواتب",
+      "url": "./index.html#payroll"
     }
   ]
 }
